@@ -7,14 +7,19 @@
 // therefore costs roughly 26 bps, so a trade only pays when it catches a move
 // that is clearly larger than that. This bot is built around that arithmetic:
 //
-//   - Indicators: two EMAs over the 1-minute closes, fast span 60 and slow
+//   - Indicators: two EMAs over the 1-minute closes, fast span 75 and slow
 //     span 180, each seeded at the first close it sees and then updated by the
 //     usual 2 / (span + 1) step. Nothing is decided until 183 bars have been
 //     seen, so the slow EMA carries real history before it can be crossed.
-//     The spans were chosen by sweeping the kit's frozen dev window with a
-//     local fill simulator: shorter slow spans whipsawed in the chop, longer
-//     ones reacted too late, and 60/180 was the robust middle that stayed
-//     profitable across the neighbouring parameter cells too.
+//     The spans were chosen by sweeping two frozen 24-hour windows with a
+//     local fill simulator and the kit's own grader: this edition's flat
+//     window (BTC +0.15%) and the previous edition's falling one (BTC
+//     -2.8%). A faster 60/180 pair earned slightly less on the flat window
+//     (+12.46) and lost -5.16 on the falling one; 75/180 earns +13.49 on
+//     the flat window and stays near flat (-0.30) on the falling one, and
+//     it also loses less on the hard first halves of both windows. The
+//     race window is unseen, so the pair that survives both regimes wins
+//     over the pair that only shines in one.
 //   - Entry: the fast EMA crosses above the slow EMA (at or below it on the
 //     bar before, above it now). The buy spends the whole equity: with a
 //     trailing stop only 100 bps under the peak, the position's risk is set
@@ -45,7 +50,7 @@
 
 import { runBars, type Bar, type BuyInput, type SellInput } from './vendor/makefun-bars.ts';
 
-const FAST_SPAN = 60;
+const FAST_SPAN = 75;
 const SLOW_SPAN = 180;
 /** Bars to see before any decision: the slow span plus three. */
 const WARM_BARS = SLOW_SPAN + 3;
