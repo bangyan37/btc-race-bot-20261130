@@ -15,11 +15,14 @@ of slippage and constant-product price impact).
 Trading often is expensive — a full-size round trip costs roughly 26 bps —
 so the bot trades rarely and only rides established moves:
 
-- EMAs of the 1-minute closes with spans 60 and 180, seeded at the first
+- EMAs of the 1-minute closes with spans 75 and 180, seeded at the first
   close; no decision before 183 bars have been seen. The spans come from a
-  parameter sweep over the kit's frozen dev window: shorter slow spans
-  whipsawed in the chop, longer ones reacted too late, and 60/180 stayed
-  profitable across the neighbouring parameter cells too.
+  cross-window sweep: candidates were graded on this edition's frozen dev
+  window (BTC flat, +0.15%) and on the previous edition's (BTC −2.8%). A
+  faster 60/180 pair earned +$12.46 on the flat window but lost −$5.16 on
+  the falling one; 75/180 earns more on the flat window and stays near
+  flat on the falling one, so it is the pair that survives both regimes —
+  the race window is unseen, so robustness beats a single-window peak.
 - **Entry:** the fast EMA crosses above the slow EMA; the buy spends the
   whole equity, because the trailing stop — not the size — sets the risk.
 - **Exit:** the fast EMA crosses back below the slow EMA, or the close
@@ -31,10 +34,11 @@ so the bot trades rarely and only rides established moves:
 - Every order caps slippage at 250 bps past its decision close.
 
 Fully deterministic: no clock, no network, no randomness — the same bars
-produce the same orders on every run. On the kit's frozen dev window
-(BTC essentially flat, +0.15%, with a 4.4% peak-to-trough swing, and
-buy-and-hold at −$2.76) this bot graded **+$12.46** net PnL with 4 trades
-and 1.49% maximum drawdown, passing the dev gate.
+produce the same orders on every run. Graded with the kit's own harness:
+**+$13.49** net PnL on this edition's dev window (4 trades, 1.41% maximum
+drawdown, buy-and-hold −$2.76) and **−$0.30** on the previous edition's
+falling window (4 trades, 1.78% maximum drawdown) — passing the dev gate
+here, and built to lose almost nothing if the race window falls instead.
 
 ## Run it
 
